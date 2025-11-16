@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Orçamentador Interativo - Rainha do Aço</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: #000000;
+        color: #ffffff;
+      }
+      .app-root {
+        min-height: 100vh;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        background: radial-gradient(circle at top, #111111 0, #000000 55%, #000000 100%);
+      }
+      .app-container {
+        width: 100%;
+        max-width: 1100px;
+        padding: 32px 16px 48px;
+        margin: 0 auto;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 24px;
+      }
+      .logo-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        border: 2px solid #d4af37;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+      }
+      .logo-text-main {
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 14px;
+      }
+      .logo-text-sub {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: #a1a1a1;
+      }
+      .card {
+        background: linear-gradient(135deg, #050505, #0f0f0f);
+        border-radius: 20px;
+        border: 1px solid #1f1f1f;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+        padding: 24px 20px 20px;
+      }
+      @media (min-width: 768px) {
+        .card {
+          padding: 28px 28px 24px;
+        }
+      }
+      .step-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .step-title-group h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      .step-title-group p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #a1a1a1;
+      }
+      .step-pill {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: #a1a1a1;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid #262626;
+        background: #050505;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      @media (min-width: 820px) {
+        .grid-2 {
+          grid-template-columns: 1.3fr 1fr;
+        }
+      }
+      .banner-main {
+        padding: 18px 18px 18px;
+        border-radius: 18px;
+        border: 1px solid #262626;
+        background: radial-gradient(circle at top left, #151515 0, #050505 50%, #050505 100%);
+      }
+      .banner-main h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+      }
+      .banner-main p {
+        margin: 0;
+        font-size: 13px;
+        color: #c7c7c7;
+      }
+      .catalog-block {
+        padding: 16px 16px 14px;
+        border-radius: 16px;
+        border: 1px solid #262626;
+        background: #050505;
+        margin-top: 12px;
+      }
+      .catalog-block-title {
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .catalog-block p {
+        margin: 0;
+        font-size: 12px;
+        color: #a1a1a1;
+      }
+      .actions-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        justify-content: center;
+      }
+      .actions-col > div {
+        border-radius: 14px;
+        border: 1px dashed #262626;
+        padding: 12px 14px;
+        font-size: 11px;
+        color: #a1a1a1;
+      }
+      .primary-button,
+      .secondary-button,
+      .ghost-button {
+        border-radius: 999px;
+        padding: 10px 18px;
+        font-size: 13px;
+        font-weight: 500;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease,
+          border-color 0.08s ease, color 0.08s ease;
+        white-space: nowrap;
+      }
+      .primary-button {
+        background: linear-gradient(135deg, #d4af37, #f5e19c);
+        color: #000;
+        box-shadow: 0 12px 30px rgba(212, 175, 55, 0.45);
+      }
+      .primary-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      .primary-button:not(:disabled):hover {
+        transform: translateY(-1px);
+        box-shadow: 0 16px 34px rgba(212, 175, 55, 0.6);
+      }
+      .secondary-button {
+        background: #050505;
+        color: #f5f5f5;
+        border: 1px solid #d4af37;
+      }
+      .secondary-button:hover {
+        background: #111111;
+      }
+      .ghost-button {
+        background: transparent;
+        color: #a1a1a1;
+        border: 1px solid #262626;
+      }
+      .ghost-button:hover {
+        background: #101010;
+        color: #ffffff;
+      }
+      .gatilhos {
+        margin-top: 10px;
+        text-align: center;
+        font-size: 11px;
+        color: #a1a1a1;
+      }
+      .gatilhos span {
+        display: inline-block;
+        margin: 2px 0;
+      }
+      .gatilhos span::before {
+        content: "✔ ";
+        color: #d4af37;
+      }
+      .fields-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      @media (min-width: 640px) {
+        .fields-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 12px;
+        color: #e5e5e5;
+      }
+      .required-mark {
+        color: #f97373;
+        margin-left: 4px;
+      }
+      .input,
+      .select {
+        background: #050505;
+        border-radius: 999px;
+        border: 1px solid #262626;
+        padding: 9px 14px;
+        font-size: 13px;
+        color: #ffffff;
+        outline: none;
+        width: 100%;
+      }
+      .input:focus,
+      .select:focus {
+        border-color: #d4af37;
+        box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.4);
+      }
+      .helper {
+        font-size: 11px;
+        color: #8a8a8a;
+      }
+      .cards-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: 8px;
+      }
+      @media (min-width: 720px) {
+        .cards-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .option-card {
+        border-radius: 16px;
+        border: 1px solid #262626;
+        padding: 14px 14px 12px;
+        background: #050505;
+        cursor: pointer;
+        transition: border-color 0.1s ease, box-shadow 0.1s ease, transform 0.08s ease,
+          background 0.1s ease;
+      }
+      .option-card.selected {
+        border-color: #d4af37;
+        box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.4);
+        background: radial-gradient(circle at top, #141414 0, #050505 60%);
+        transform: translateY(-1px);
+      }
+      .option-chip {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: #a1a1a1;
+        margin-bottom: 6px;
+      }
+      .option-title {
+        font-size: 15px;
+        margin-bottom: 4px;
+      }
+      .option-desc {
+        font-size: 12px;
+        color: #c0c0c0;
+        margin-bottom: 4px;
+      }
+      .option-tagline {
+        font-size: 11px;
+        color: #a1a1a1;
+      }
+      .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid #262626;
+        background: #050505;
+        color: #a1a1a1;
+      }
+      .step-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 22px;
+        flex-wrap: wrap;
+      }
+      .step-footer-left {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .step-footer-right {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .summary-block {
+        border-radius: 16px;
+        border: 1px solid #262626;
+        padding: 14px 14px 10px;
+        background: #050505;
+        margin-top: 16px;
+        font-size: 12px;
+      }
+      .summary-block h3 {
+        margin: 0 0 8px;
+        font-size: 13px;
+      }
+      .summary-line {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+        color: #c7c7c7;
+      }
+      .summary-line span:last-child {
+        font-weight: 500;
+      }
+      .totals {
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px dashed #333333;
+      }
+      .totals-main {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .tag-regiao {
+        font-size: 11px;
+        color: #a1a1a1;
+      }
+      .tag-regiao strong {
+        color: #d4af37;
+      }
+      .small {
+        font-size: 11px;
+        color: #a1a1a1;
+      }
+      .chips-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .chip-gold {
+        border-radius: 999px;
+        border: 1px solid #d4af37;
+        padding: 4px 10px;
+        font-size: 11px;
+        color: #f5f5f5;
+      }
+      .check-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 4px;
+        font-size: 12px;
+      }
+      .check-row input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+      }
+      .accessories-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      @media (min-width: 720px) {
+        .accessories-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .accessory-card {
+        border-radius: 14px;
+        border: 1px solid #262626;
+        padding: 10px 11px 9px;
+        background: #050505;
+        cursor: pointer;
+        transition: border-color 0.1s ease, background 0.1s ease, transform 0.08s ease,
+          box-shadow 0.1s ease;
+        font-size: 12px;
+      }
+      .accessory-card.selected {
+        border-color: #d4af37;
+        background: radial-gradient(circle at top, #151515 0, #050505 60%);
+        transform: translateY(-1px);
+        box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.38);
+      }
+      .accessory-name {
+        font-size: 13px;
+        margin-bottom: 2px;
+      }
+      .accessory-price {
+        font-size: 12px;
+        color: #d4af37;
+        margin-bottom: 4px;
+      }
+      .accessory-benefit {
+        font-size: 11px;
+        color: #a1a1a1;
+      }
+      .step-tag {
+        font-size: 11px;
+        color: #a1a1a1;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+      }
+      .success-highlight {
+        border-radius: 16px;
+        border: 1px solid #14532d;
+        background: radial-gradient(circle at top, #052e16 0, #020617 60%);
+        padding: 14px 14px 11px;
+        margin-top: 14px;
+        font-size: 13px;
+      }
+      .success-highlight strong {
+        color: #bbf7d0;
+      }
+      .whats-number {
+        color: #d4af37;
+        font-weight: 500;
+      }
+      .pill-outline {
+        border-radius: 999px;
+        border: 1px solid #262626;
+        padding: 3px 9px;
+        font-size: 11px;
+        color: #a1a1a1;
+      }
+      .code-like {
+        font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono",
+          "Courier New", monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="app-root"></div>
+
+    <!-- React / ReactDOM via CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <script type="text/babel">
+      const { useState, useMemo } = React;
+
+      // Util: converte string com vírgula/ponto para número
+      function parseNumber(value) {
+        if (!value && value !== 0) return 0;
+        if (typeof value === "number") return value;
+        const sanitized = String(value).replace(",", ".").replace(/[^0-9.]/g, "");
+        const n = parseFloat(sanitized);
+        return Number.isNaN(n) ? 0 : n;
+      }
+
+      function formatMoney(v) {
+        const n = parseFloat(v || 0);
+        return n.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+          maximumFractionDigits: 2,
+        });
+      }
+
+      // Exemplo simplificado de cidades x regiões x deslocamento
+      const CIDADES_DESLOCAMENTO = {
+        "Vitória": { regiao: "Metropolitana", custo: 200 },
+        "Vila Velha": { regiao: "Metropolitana", custo: 200 },
+        "Serra": { regiao: "Metropolitana", custo: 200 },
+        "Cariacica": { regiao: "Metropolitana", custo: 220 },
+        "Guarapari": { regiao: "Sul", custo: 260 },
+        "Linhares": { regiao: "Norte", custo: 380 },
+        "São Mateus": { regiao: "Norte", custo: 420 },
+      };
+
+      const MOTOR_OPTIONS = [
+        {
+          id: "ac300",
+          faixa: [0, 250],
+          nome: "Motor Titanium Force AC300kg + 2 controles",
+          preco: 1132.5,
+          nobreak: false,
+        },
+        {
+          id: "dc300",
+          faixa: [0, 250],
+          nome: "Motor Titanium Force DC300kg c/ nobreak + 2 controles",
+          preco: 1830,
+          nobreak: true,
+        },
+        {
+          id: "ac600",
+          faixa: [250, 550],
+          nome: "Motor Titanium Force AC600kg + 2 controles",
+          preco: 1453.5,
+          nobreak: false,
+        },
+        {
+          id: "dc500",
+          faixa: [250, 550],
+          nome: "Motor Titanium Force DC500kg c/ nobreak + 2 controles",
+          preco: 2400,
+          nobreak: true,
+        },
+        {
+          id: "ac800",
+          faixa: [550, 750],
+          nome: "Motor Titanium Force AC800kg + 2 controles",
+          preco: 2113.5,
+          nobreak: false,
+        },
+        {
+          id: "dc800",
+          faixa: [550, 750],
+          nome: "Motor Titanium Force DC800kg c/ nobreak + 2 controles",
+          preco: 3480,
+          nobreak: true,
+        },
+        {
+          id: "ac1000",
+          faixa: [750, 950],
+          nome: "Motor Titanium Force AC1000kg + 2 controles",
+          preco: 2775,
+          nobreak: false,
+        },
+        {
+          id: "ac1500",
+          faixa: [950, Infinity],
+          nome: "Motor Titanium Force AC1500kg + 2 controles",
+          preco: 5272.5,
+          nobreak: false,
+        },
+      ];
+
+      function getMotorOptionsForWeight(weight) {
+        return MOTOR_OPTIONS.filter(
+          (m) => weight >= m.faixa[0] && weight <= m.faixa[1]
+        );
+      }
+
+      function App() {
+        const [step, setStep] = useState(0);
+
+        const [nome, setNome] = useState("");
+        const [whats, setWhats] = useState("");
+
+        const [modelo, setModelo] = useState(null); // "manual" | "automatica"
+
+        // Nesta primeira versão, vamos trabalhar com UMA combinação de medidas + quantidade,
+        // multiplicando os valores pela quantidade de portas iguais.
+        const [largura, setLargura] = useState("");
+        const [altura, setAltura] = useState("");
+        const [quantidadePortas, setQuantidadePortas] = useState(1);
+        const [retiradaAntigas, setRetiradaAntigas] = useState(false);
+
+        // Automática
+        const [chapaTipo, setChapaTipo] = useState(null); // "fechada" | "perfurada"
+        const [motorSelecionadoId, setMotorSelecionadoId] = useState(null);
+        const [pinturaTipo, setPinturaTipo] = useState("nenhuma"); // nenhuma | neutra | colorida
+
+        const [acessAuto, setAcessAuto] = useState({
+          mobgate: false,
+          sensor: false,
+          portinhola: false,
+          alcapao: false,
+          caixaMotor: false,
+          caixaMotorEixo: false,
+          portaoSocial: false,
+          controleExtra: false,
+        });
+
+        const [instalacaoAuto, setInstalacaoAuto] = useState(false);
+        const [cidadeInstalacaoAuto, setCidadeInstalacaoAuto] = useState("");
+        const [instalacaoManual, setInstalacaoManual] = useState(false);
+        const [cidadeInstalacaoManual, setCidadeInstalacaoManual] =
+          useState("");
+
+        const [acessManual, setAcessManual] = useState({
+          puxador: false,
+          protecao: false,
+          cadeado: false,
+        });
+
+        const [whatsEnviado, setWhatsEnviado] = useState(false);
+
+        // Derivados
+        const larguraNumber = parseNumber(largura);
+        const alturaNumber = parseNumber(altura);
+        const qtd = Math.max(1, parseInt(quantidadePortas || "1", 10));
+
+        const larguraFolga =
+          modelo === "automatica"
+            ? larguraNumber + 0.15
+            : larguraNumber + 0.1; // +15cm ou +10cm (em metros)
+        const alturaRolo =
+          modelo === "automatica"
+            ? alturaNumber + 0.6
+            : alturaNumber + 0.4; // +60cm ou +40cm (em metros)
+
+        // Peso (porta automática)
+        const pesoUnitario =
+          modelo === "automatica"
+            ? alturaNumber * larguraNumber * 12 * 2
+            : 0;
+
+        const motorOptions = useMemo(
+          () => getMotorOptionsForWeight(pesoUnitario),
+          [pesoUnitario]
+        );
+        const motorSelecionado = motorOptions.find(
+          (m) => m.id === motorSelecionadoId
+        );
+
+        // Cálculo de preços principais
+        const resumoValores = useMemo(() => {
+          let materiais = 0;
+          let instalacao = 0;
+          let deslocamento = 0;
+          let opcionais = 0;
+
+          // ------ MODELO AUTOMÁTICO ------
+          if (modelo === "automatica") {
+            // Chapa
+            if (chapaTipo === "fechada") {
+              materiais += alturaNumber * larguraNumber * 135 * qtd;
+            } else if (chapaTipo === "perfurada") {
+              materiais += alturaNumber * larguraNumber * 198.5 * qtd;
+            }
+
+            // Motor
+            if (motorSelecionado) {
+              materiais += motorSelecionado.preco * qtd;
+            }
+
+            // Tubo (estrutura)
+            if (pesoUnitario > 0) {
+              if (pesoUnitario <= 750) {
+                // Tubo 5"
+                materiais += larguraFolga * 97.5 * qtd;
+              } else {
+                // Tubo 6"
+                materiais += larguraFolga * 223.5 * qtd;
+              }
+            }
+
+            // Soleira reforçada
+            materiais += larguraFolga * 63 * qtd;
+
+            // Perfil U (guias laterais)
+            const larguraForGuia = larguraNumber;
+            if (larguraForGuia <= 5) {
+              materiais += alturaRolo * 2 * 35 * qtd;
+            } else if (larguraForGuia <= 8) {
+              materiais += alturaRolo * 2 * 45 * qtd;
+            } else {
+              materiais += alturaRolo * 2 * 75 * qtd;
+            }
+
+            // Tubo quadrado afastamento
+            materiais += alturaRolo * 2 * 30 * qtd;
+
+            // Pintura
+            if (pinturaTipo === "neutra") {
+              materiais += (alturaRolo + larguraFolga) * 120 * qtd;
+            } else if (pinturaTipo === "colorida") {
+              materiais += (alturaRolo + larguraFolga) * 150 * qtd;
+            }
+
+            // KIT STEEL SILENCE (obr.)
+            // Fita lubrificante
+            materiais += alturaRolo * 4 * qtd * 4;
+            // Borracha de vedação
+            materiais += larguraFolga * 4 * qtd;
+            // Trava-lâmina
+            const travaQtd = (alturaRolo / 0.08 / 2) * qtd;
+            materiais += travaQtd * 6;
+
+            // Retirada de portas antigas (opção na etapa 3)
+            if (retiradaAntigas) {
+              opcionais += 150 * qtd;
+            }
+
+            // Acessórios opcionais automáticos
+            if (acessAuto.mobgate) opcionais += 1200;
+            if (acessAuto.sensor) opcionais += 1200;
+            if (acessAuto.portinhola) opcionais += 1600;
+            if (acessAuto.alcapao) opcionais += 1000;
+            if (acessAuto.caixaMotor) opcionais += 900;
+            if (acessAuto.caixaMotorEixo) opcionais += 1800;
+            if (acessAuto.portaoSocial) opcionais += 3000;
+            if (acessAuto.controleExtra) opcionais += 150;
+
+            // Instalação automática
+            if (instalacaoAuto) {
+              const maiorMedida = Math.max(larguraNumber, alturaNumber);
+              if (maiorMedida <= 6) {
+                instalacao += 1500 * qtd;
+              } else {
+                instalacao += 2500 * qtd;
+              }
+
+              const infoCidade =
+                CIDADES_DESLOCAMENTO[cidadeInstalacaoAuto.trim()];
+              if (infoCidade) {
+                deslocamento += infoCidade.custo;
+              }
+            }
+          }
+
+          // ------ MODELO MANUAL ------
+          if (modelo === "manual") {
+            // Itens obrigatórios
+            // Chapa 20 raiada
+            materiais += alturaNumber * larguraNumber * 120 * qtd;
+            // Tubo redondo
+            materiais += larguraFolga * 22 * qtd;
+            // Perfil dobrado (emposta)
+            materiais += larguraFolga * 33 * qtd;
+            // Mola alto torque (regra simples 2 ou 3 molas)
+            if (larguraNumber <= 2.8 && alturaRolo <= 3) {
+              materiais += 2 * 216; // 2 molas
+            } else {
+              materiais += 3 * 216; // 3 molas
+            }
+            // Perfil U 32x25
+            materiais += alturaRolo * 2 * 22 * qtd;
+            // Barra chata
+            materiais += 15 * qtd;
+            // Fita de aço lateral
+            materiais += alturaRolo * 2 * 15 * qtd;
+            // Rebite
+            materiais += 5 * qtd;
+            // Par de travas laterais
+            materiais += 130 * qtd;
+
+            // Retirada portas antigas
+            if (retiradaAntigas) {
+              opcionais += 150 * qtd;
+            }
+
+            // Acessórios opcionais manuais
+            if (acessManual.puxador) opcionais += 200;
+            if (acessManual.protecao) {
+              // simplificado: usar valor para até 3 m
+              if (alturaNumber <= 3) {
+                opcionais += 1000;
+              } else {
+                opcionais += 1200;
+              }
+            }
+            if (acessManual.cadeado) opcionais += 180;
+
+            // Instalação manual
+            if (instalacaoManual) {
+              instalacao += 1000 * qtd;
+              const infoCidade =
+                CIDADES_DESLOCAMENTO[cidadeInstalacaoManual.trim()];
+              if (infoCidade) {
+                deslocamento += infoCidade.custo;
+              }
+            }
+          }
+
+          const total_avista = materiais + instalacao + deslocamento + opcionais;
+          const total_parcelado = total_avista * 1.1;
+
+          return {
+            materiais,
+            instalacao,
+            deslocamento,
+            opcionais,
+            total_avista,
+            total_parcelado,
+          };
+        }, [
+          modelo,
+          chapaTipo,
+          motorSelecionado,
+          pinturaTipo,
+          alturaNumber,
+          larguraNumber,
+          larguraFolga,
+          alturaRolo,
+          qtd,
+          pesoUnitario,
+          retiradaAntigas,
+          instalacaoAuto,
+          instalacaoManual,
+          cidadeInstalacaoAuto,
+          cidadeInstalacaoManual,
+          acessAuto,
+          acessManual,
+        ]);
+
+        function canGoNext() {
+          if (step === 0) return true;
+          if (step === 1) {
+            return nome.trim().length > 2 && whats.trim().length >= 10;
+          }
+          if (step === 2) {
+            return modelo === "manual" || modelo === "automatica";
+          }
+          if (step === 3) {
+            return larguraNumber > 0 && alturaNumber > 0 && qtd > 0;
+          }
+          if (step === 4 && modelo === "automatica") {
+            return !!chapaTipo;
+          }
+          if (step === 41 && modelo === "automatica") {
+            return !!motorSelecionado;
+          }
+          if (step === 46) {
+            // instalação automática: se marcou instalação, precisa cidade
+            if (modelo === "automatica" && instalacaoAuto) {
+              return cidadeInstalacaoAuto.trim().length > 0;
+            }
+            if (modelo === "manual" && instalacaoManual) {
+              return cidadeInstalacaoManual.trim().length > 0;
+            }
+            return true;
+          }
+          return true;
+        }
+
+        function nextStep() {
+          if (!canGoNext()) return;
+          if (step === 0) setStep(1);
+          else if (step === 1) setStep(2);
+          else if (step === 2) setStep(3);
+          else if (step === 3) {
+            if (modelo === "automatica") setStep(4);
+            else setStep(44); // manual itens obrigatórios
+          } else if (step === 4) setStep(41); // motor
+          else if (step === 41) setStep(42); // estrutura
+          else if (step === 42) setStep(43); // pintura
+          else if (step === 43) setStep(45); // Kit Steel Silence
+          else if (step === 45) setStep(46); // acessórios auto
+          else if (step === 44) setStep(47); // acessórios manuais
+          else if (step === 46 && modelo === "automatica") setStep(48); // diferenciais auto
+          else if (step === 46 && modelo === "manual") setStep(49); // diferenciais manual
+          else if (step === 47) setStep(46); // depois acessórios manual -> instalação manual
+          else if (step === 48 || step === 49) setStep(8);
+          else if (step === 8) setStep(9);
+        }
+
+        function prevStep() {
+          if (step === 0) return;
+          if (step === 1) setStep(0);
+          else if (step === 2) setStep(1);
+          else if (step === 3) setStep(2);
+          else if (step === 4) setStep(3);
+          else if (step === 41) setStep(4);
+          else if (step === 42) setStep(41);
+          else if (step === 43) setStep(42);
+          else if (step === 45) setStep(43);
+          else if (step === 44) setStep(3);
+          else if (step === 47) setStep(44);
+          else if (step === 46 && modelo === "automatica") setStep(45);
+          else if (step === 46 && modelo === "manual") setStep(47);
+          else if (step === 48) setStep(46);
+          else if (step === 49) setStep(46);
+          else if (step === 8) {
+            if (modelo === "automatica") setStep(48);
+            else setStep(49);
+          } else if (step === 9) setStep(8);
+        }
+
+        function toggleAccessoryAuto(key) {
+          setAcessAuto((prev) => ({ ...prev, [key]: !prev[key] }));
+        }
+        function toggleAccessoryManual(key) {
+          setAcessManual((prev) => ({ ...prev, [key]: !prev[key] }));
+        }
+
+        function resetAll() {
+          setStep(1);
+          setNome("");
+          setWhats("");
+          setModelo(null);
+          setLargura("");
+          setAltura("");
+          setQuantidadePortas(1);
+          setRetiradaAntigas(false);
+          setChapaTipo(null);
+          setMotorSelecionadoId(null);
+          setPinturaTipo("nenhuma");
+          setAcessAuto({
+            mobgate: false,
+            sensor: false,
+            portinhola: false,
+            alcapao: false,
+            caixaMotor: false,
+            caixaMotorEixo: false,
+            portaoSocial: false,
+            controleExtra: false,
+          });
+          setInstalacaoAuto(false);
+          setCidadeInstalacaoAuto("");
+          setInstalacaoManual(false);
+          setCidadeInstalacaoManual("");
+          setAcessManual({
+            puxador: false,
+            protecao: false,
+            cadeado: false,
+          });
+          setWhatsEnviado(false);
+        }
+
+        function handleEnviarWhats() {
+          const {
+            materiais,
+            instalacao,
+            deslocamento,
+            opcionais,
+            total_avista,
+            total_parcelado,
+          } = resumoValores;
+
+          const cidade =
+            modelo === "automatica"
+              ? cidadeInstalacaoAuto
+              : cidadeInstalacaoManual;
+          const infoCidade = CIDADES_DESLOCAMENTO[(cidade || "").trim()];
+
+          const linhas = [];
+          linhas.push(`Orçamento Rainha do Aço 👑`);
+          linhas.push(`--------------------------------`);
+          linhas.push(`Cliente: ${nome || "-"} `);
+          linhas.push(`WhatsApp: ${whats || "-"}`);
+          linhas.push(
+            `Modelo: ${modelo === "automatica" ? "Porta de Aço Automática" : "Porta de Aço Manual"}`
+          );
+          linhas.push(
+            `Medidas: ${larguraNumber.toFixed(2)}m (largura) x ${alturaNumber.toFixed(
+              2
+            )}m (altura) - Qtde: ${qtd}`
+          );
+          if (modelo === "automatica") {
+            linhas.push(
+              `Chapa: ${
+                chapaTipo === "fechada"
+                  ? "Meia-Cana Galvalume 1,20mm - Fechada"
+                  : chapaTipo === "perfurada"
+                  ? "Meia-Cana Galvalume 1,20mm - Perfurada"
+                  : "-"
+              }`
+            );
+            const pesoStr =
+              pesoUnitario > 0 ? `${pesoUnitario.toFixed(1)} kg (aprox.)` : "-";
+            linhas.push(`Peso estimado: ${pesoStr}`);
+            linhas.push(
+              `Motor: ${motorSelecionado ? motorSelecionado.nome : "-"}`
+            );
+            let pinturaStr = "Sem pintura eletrostática";
+            if (pinturaTipo === "neutra")
+              pinturaStr = "Pintura eletrostática (preto/branco/cinza)";
+            if (pinturaTipo === "colorida")
+              pinturaStr = "Pintura eletrostática (cores especiais)";
+            linhas.push(`Pintura: ${pinturaStr}`);
+          }
+
+          if (retiradaAntigas) {
+            linhas.push(`• Inclui retirada das portas antigas`);
+          }
+
+          if (modelo === "automatica") {
+            const acess = [];
+            if (acessAuto.mobgate)
+              acess.push("Central Inteligente MobGate (Wi-Fi)");
+            if (acessAuto.sensor) acess.push("Sensor Anti-esmagamento");
+            if (acessAuto.portinhola) acess.push("Portinhola 1,50 x 0,70");
+            if (acessAuto.alcapao) acess.push("Alçapão Emergencial 50 x 50");
+            if (acessAuto.caixaMotor) acess.push("Caixa Blindada do Motor");
+            if (acessAuto.caixaMotorEixo)
+              acess.push("Caixa Blindada Motor + Eixo");
+            if (acessAuto.portaoSocial) acess.push("Portão social completo");
+            if (acessAuto.controleExtra) acess.push("Controle remoto extra");
+            if (acess.length) {
+              linhas.push(`Acessórios opcionais selecionados:`);
+              acess.forEach((a) => linhas.push(`- ${a}`));
+            }
+          } else if (modelo === "manual") {
+            const acess = [];
+            if (acessManual.puxador) acess.push("Puxador para porta manual");
+            if (acessManual.protecao) acess.push("Proteção anti-furto");
+            if (acessManual.cadeado) acess.push("Cadeado tetra central");
+            if (acess.length) {
+              linhas.push(`Acessórios opcionais selecionados:`);
+              acess.forEach((a) => linhas.push(`- ${a}`));
+            }
+          }
+
+          if (modelo === "automatica" && instalacaoAuto) {
+            linhas.push(`Instalação: SIM`);
+          } else if (modelo === "manual" && instalacaoManual) {
+            linhas.push(`Instalação: SIM`);
+          } else {
+            linhas.push(`Instalação: NÃO`);
+          }
+
+          if (cidade) {
+            const reg = infoCidade ? infoCidade.regiao : "-";
+            linhas.push(`Cidade de instalação: ${cidade} (${reg})`);
+          }
+
+          linhas.push(`--------------------------------`);
+          linhas.push(`Materiais: ${formatMoney(materiais)}`);
+          linhas.push(`Instalação: ${formatMoney(instalacao)}`);
+          linhas.push(`Deslocamento: ${formatMoney(deslocamento)}`);
+          if (opcionais > 0) {
+            linhas.push(`Opcionais / Acessórios: ${formatMoney(opcionais)}`);
+          }
+          linhas.push(`--------------------------------`);
+          linhas.push(`TOTAL À VISTA: ${formatMoney(total_avista)}`);
+          linhas.push(`TOTAL PARCELADO (até 10x): ${formatMoney(total_parcelado)}`);
+          linhas.push(
+            `*Valores sujeitos à conferência técnica e ajustes conforme projeto final.`
+          );
+
+          const texto = encodeURIComponent(linhas.join("\n"));
+          const numeroRainha = "5527997818436";
+          const url = `https://wa.me/${numeroRainha}?text=${texto}`;
+          window.open(url, "_blank");
+          setWhatsEnviado(true);
+        }
+
+        function StepHeader({ title, subtitle, pill }) {
+          return (
+            <div className="step-header">
+              <div className="step-title-group">
+                <div className="logo">
+                  <div className="logo-mark">👑</div>
+                  <div>
+                    <div className="logo-text-main">Rainha do Aço</div>
+                    <div className="logo-text-sub">
+                      TECNOLOGIA ALEMÃ • PADRÃO INTERNACIONAL
+                    </div>
+                  </div>
+                </div>
+                <h1>{title}</h1>
+                {subtitle && <p>{subtitle}</p>}
+              </div>
+              {pill && <div className="step-pill">{pill}</div>}
+            </div>
+          );
+        }
+
+        function renderStep() {
+          // ---- ETAPA 0 – TELA INICIAL / APRESENTAÇÃO
+          if (step === 0) {
+            return (
+              <>
+                <StepHeader
+                  title="Orçamentador Interativo Rainha do Aço"
+                  subtitle="Veja modelos reais, escolha cada detalhe da sua porta e receba o orçamento completo no WhatsApp."
+                  pill="Etapa 0 • Apresentação"
+                />
+                <div className="grid-2">
+                  <div>
+                    <div className="banner-main">
+                      <h2>
+                        Veja como sua porta pode ficar{" "}
+                        <span style={{ color: "#d4af37" }}>
+                          antes mesmo de pedir o orçamento.
+                        </span>
+                      </h2>
+                      <p>
+                        Explore projetos reais, obras de alto padrão e portas entregues em todo o
+                        Brasil. Entenda o nível de acabamento, tecnologia e segurança que a Rainha
+                        do Aço entrega.
+                      </p>
+
+                      <div className="catalog-block">
+                        <div className="catalog-block-title">
+                          <span role="img" aria-label="catalogo">
+                            📘
+                          </span>
+                          Catálogo Oficial Rainha do Aço
+                        </div>
+                        <p>
+                          Portas automáticas, projetos especiais e soluções inteligentes em aço
+                          Galvalume com padrão internacional.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="actions-col">
+                    <button
+                      className="primary-button"
+                      onClick={() =>
+                        window.open(
+                          "https://www.canva.com/design/DAG4iML94iM/O-dtMey9dQNg3xH5R2ui7Q/view?utm_content=DAG4iML94iM&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=hb4359443ef",
+                          "_blank"
+                        )
+                      }
+                    >
+                      VER CATÁLOGO AGORA
+                    </button>
+                    <button className="secondary-button" onClick={() => setStep(1)}>
+                      INICIAR ORÇAMENTO
+                    </button>
+                    <div>
+                      <div className="small">Por que milhares de portas já passaram por aqui?</div>
+                      <div className="gatilhos">
+                        <span>30 anos elevando o padrão das portas automáticas.</span>
+                        <br />
+                        <span>Tecnologia alemã aplicada com precisão absoluta.</span>
+                        <br />
+                        <span>100.000+ portas instaladas em todo o Brasil.</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            );
+          }
+
+          // ---- ETAPA 1 – IDENTIFICAÇÃO
+          if (step === 1) {
+            return (
+              <>
+                <StepHeader
+                  title="Vamos começar pelo seu contato"
+                  subtitle="Preencha seus dados para receber o orçamento completo e rastreável no WhatsApp."
+                  pill="Etapa 1 • Identificação"
+                />
+                <div className="fields-grid">
+                  <div className="field">
+                    <label>
+                      Nome completo<span className="required-mark">*</span>
+                    </label>
+                    <input
+                      className="input"
+                      placeholder="Ex.: Ana Beatriz Souza"
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label>
+                      WhatsApp<span className="required-mark">*</span>
+                    </label>
+                    <input
+                      className="input"
+                      placeholder="(27) 99999-9999"
+                      value={whats}
+                      onChange={(e) => setWhats(e.target.value)}
+                    />
+                    <div className="helper">
+                      Esse será o canal oficial para envio do PDF, condições e acompanhamento
+                      do seu projeto.
+                    </div>
+                  </div>
+                </div>
+              </>
+            );
+          }
+
+          // ---- ETAPA 2 – ESCOLHA DO MODELO
+          if (step === 2) {
+            return (
+              <>
+                <StepHeader
+                  title="Qual modelo você quer orçar?"
+                  subtitle="Escolha entre porta de aço manual ou automática. Se tiver dúvida, podemos te orientar depois."
+                  pill="Etapa 2 • Escolha do Modelo"
+                />
+                <div className="cards-row">
+                  <div
+                    className={
+                      "option-card " + (modelo === "manual" ? "selected" : "")
+                    }
+                    onClick={() => setModelo("manual")}
+                  >
+                    <div className="option-chip">Porta de Aço Manual</div>
+                    <div className="option-title">Controle tradicional com investimento inicial menor</div>
+                    <div className="option-desc">
+                      Sistema clássico com abertura feita à mão, utilizando molas internas que
+                      aliviam o peso da cortina. Não utiliza motor nem energia elétrica.
+                    </div>
+                    <div className="option-tagline">
+                      Ideal para garagens, depósitos e espaços com abertura ocasional, onde o
+                      foco está em segurança com menor custo inicial.
+                    </div>
+                  </div>
+                  <div
+                    className={
+                      "option-card " + (modelo === "automatica" ? "selected" : "")
+                    }
+                    onClick={() => setModelo("automatica")}
+                  >
+                    <div className="option-chip">Porta de Aço Automática</div>
+                    <div className="option-title">
+                      Conforto, tecnologia e segurança em um só sistema
+                    </div>
+                    <div className="option-desc">
+                      Abertura e fechamento por controle remoto ou pelo celular (MobGate), com
+                      Motor Titanium Force, travamento antivandalismo e recursos de segurança
+                      eletrônica.
+                    </div>
+                    <div className="option-tagline">
+                      Perfeita para lojas, empresas e residências que exigem praticidade no
+                      dia a dia e proteção máxima, com opção de funcionamento mesmo na falta
+                      de energia.
+                    </div>
+                  </div>
+                </div>
+              </>
+            );
+          }
+
+          // ---- ETAPA 3 – MEDIDAS E QUANTIDADE
+          if (step === 3) {
+            return (
+              <>
+                <StepHeader
+                  title="Medidas da porta e quantidade"
+                  subtitle="Informe as medidas em metros. Se tiver mais de uma porta igual, use o campo de quantidade."
+                  pill="Etapa 3 • Medidas e Portas"
+                />
+                <div className="fields-grid">
+                  <div className="field">
+                    <label>
+                      Largura da porta (m)<span className="required-mark">*</span>
+                    </label>
+                    <input
+                      className="input"
+                      placeholder="Ex.: 3,20"
+                      value={largura}
+                      onChange={(e) => setLargura(e.target.value)}
+                    />
+                    <div className="helper">
+                      Medida de parede a parede onde a porta será instalada.
+                    </div>
+                  </div>
+                  <div className="field">
+                    <label>
+                      Altura da porta (m)<span className="required-mark">*</span>
+                    </label>
+                    <input
+                      className="input"
+                      placeholder="Ex.: 2,80"
+                      value={altura}
+                      onChange={(e) => setAltura(e.target.value)}
+                    />
+                    <div className="helper">
+                      Medida do piso até o vão superior da abertura.
+                    </div>
+                  </div>
+                  <div className="field">
+                    <label>
+                      Quantidade de portas iguais<span className="required-mark">*</span>
+                    </label>
+                    <input
+                      className="input"
+                      type="number"
+                      min="1"
+                      value={quantidadePortas}
+                      onChange={(e) => setQuantidadePortas(e.target.value)}
+                    />
+                    <div className="helper">
+                      Se todas as portas forem iguais, basta informar aqui a quantidade total.
+                    </div>
+                  </div>
+                  <div className="field">
+                    <label>Retirada das portas antigas</label>
+                    <div className="check-row">
+                      <input
+                        type="checkbox"
+                        checked={retiradaAntigas}
+                        onChange={(e) => setRetiradaAntigas(e.target.checked)}
+                      />
+                      <span>
+                        Desejo incluir a retirada das portas antigas (+ R$ 150,00 por unidade).
+                      </span>
+                    </div>
+                    <div className="helper">
+                      Nossa equipe realiza a desmontagem e deixa o local pronto para a nova
+                      porta.
+                    </div>
+                  </div>
+                </div>
+                <div className="summary-block">
+                  <h3>Medidas técnicas utilizadas no cálculo</h3>
+                  <div className="summary-line">
+                    <span>Largura considerada com folga técnica</span>
+                    <span>
+                      {larguraNumber > 0
+                        ? larguraFolga.toFixed(2) + " m"
+                        : "-"}
+                    </span>
+                  </div>
+                  <div className="summary-line">
+                    <span>Altura considerada com rolo</span>
+                    <span>
+                      {alturaNumber > 0 ? alturaRolo.toFixed(2) + " m" : "-"}
+                    </span>
+                  </div>
+                  <div className="summary-line">
+                    <span>Quantidade de portas</span>
+                    <span>{qtd}</span>
+                  </div>
+                  {modelo === "automatica" && (
+                    <div className="summary-line">
+                      <span>Peso estimado (por porta)</span>
+                      <span>
+                        {pesoUnitario > 0
+                          ? pesoUnitario.toFixed(1) + " kg (aprox.)"
+                          : "-"}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </>
+            );
+          }
+
+          // ---- FLUXO AUTOMÁTICO
+          if (modelo === "automatica") {
+            // ETAPA 4A – CHAPA
+            if (step === 4) {
+              return (
+                <>
+                  <StepHeader
+                    title="Chapa da cortina em aço Galvalume"
+                    subtitle="Escolha o tipo de chapa que melhor combina segurança, privacidade e exposição da sua vitrine."
+                    pill="Etapa 4A • Chapa Galvalume"
+                  />
+                  <div className="cards-row">
+                    <div
+                      className={
+                        "option-card " +
+                        (chapaTipo === "fechada" ? "selected" : "")
+                      }
+                      onClick={() => setChapaTipo("fechada")}
+                    >
+                      <div className="option-chip">Chapa fechada</div>
+                      <div className="option-title">
+                        Meia-Cana Galvalume 1,20mm – Fechada
+                      </div>
+                      <div className="option-desc">
+                        Privacidade total, bloqueia visão interna e cria uma barreira robusta
+                        contra poeira, chuva e tentativas de arrombamento.
+                      </div>
+                      <div className="option-tagline">
+                        Muito utilizada em lojas de rua, galpões e garagens que exigem máxima
+                        segurança e fechamento completo.
+                      </div>
+                      <div style={{ marginTop: 8 }} className="small">
+                        Fórmula aplicada: Altura x Largura x R$ 135,00
+                      </div>
+                    </div>
+                    <div
+                      className={
+                        "option-card " +
+                        (chapaTipo === "perfurada" ? "selected" : "")
+                      }
+                      onClick={() => setChapaTipo("perfurada")}
+                    >
+                      <div className="option-chip">Chapa perfurada</div>
+                      <div className="option-title">
+                        Meia-Cana Galvalume 1,20mm – Perfurada
+                      </div>
+                      <div className="option-desc">
+                        Microfuros que permitem passagem de luz e ar, mantendo a segurança e
+                        exibindo o interior mesmo com a porta fechada.
+                      </div>
+                      <div className="option-tagline">
+                        Perfeita para vitrines e fachadas que precisam continuar vendendo mesmo
+                        com a porta abaixada.
+                      </div>
+                      <div style={{ marginTop: 8 }} className="small">
+                        Fórmula aplicada: Altura x Largura x R$ 198,50
+                      </div>
+                    </div>
+                  </div>
+                </>
+              );
+            }
+
+            // ETAPA 4B – MOTOR
+            if (step === 41) {
+              return (
+                <>
+                  <StepHeader
+                    title="Motor Titanium Force ideal para o peso da sua porta"
+                    subtitle="Com base nas medidas informadas, selecionamos apenas os motores compatíveis com o peso da cortina."
+                    pill="Etapa 4B • Motor"
+                  />
+                  <div className="summary-block">
+                    <div className="summary-line">
+                      <span>Altura x Largura (por porta)</span>
+                      <span>
+                        {alturaNumber.toFixed(2)} m x {larguraNumber.toFixed(2)} m
+                      </span>
+                    </div>
+                    <div className="summary-line">
+                      <span>Peso estimado (por porta)</span>
+                      <span>
+                        {pesoUnitario > 0
+                          ? pesoUnitario.toFixed(1) + " kg (aprox.)"
+                          : "-"}
+                      </span>
+                    </div>
+                    <div className="summary-line">
+                      <span>Faixa de peso considerada</span>
+                      <span>
+                        {motorOptions.length
+                          ? `${motorOptions[0].faixa[0]} kg até ${motorOptions[0].faixa[1] === Infinity ? "1500+" : motorOptions[0].faixa[1] + " kg"}`
+                          : "-"}
+                      </span>
+                    </div>
+                    <div className="helper">
+                      Fórmula utilizada para estimar o peso:{" "}
+                      <span className="code-like">
+                        peso = (Altura x Largura x 12) x 2
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="cards-row" style={{ marginTop: 16 }}>
+                    {motorOptions.length === 0 && (
+                      <div className="small">
+                        Com as medidas atuais, não foi possível enquadrar em uma faixa de peso
+                        padrão. Ajuste as medidas ou consulte nossa equipe técnica.
+                      </div>
+                    )}
+                    {motorOptions.map((m) => (
+                      <div
+                        key={m.id}
+                        className={
+                          "option-card " +
+                          (motorSelecionadoId === m.id ? "selected" : "")
+                        }
+                        onClick={() => setMotorSelecionadoId(m.id)}
+                      >
+                        <div className="option-chip">
+                          {m.nobreak ? "Com nobreak" : "Sem nobreak"}
+                        </div>
+                        <div className="option-title">{m.nome}</div>
+                        <div className="option-desc">
+                          {m.nobreak ? (
+                            <>
+                              Continua funcionando mesmo em falta de energia, garantindo
+                              abertura e fechamento com bateria interna.
+                            </>
+                          ) : (
+                            <>
+                              Ideal para locais com energia estável, solução econômica com
+                              acionamento elétrico confiável.
+                            </>
+                          )}
+                        </div>
+                        <div style={{ marginTop: 6 }}>
+                          <span className="badge-pill">
+                            Investimento: {formatMoney(m.preco)}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              );
+            }
+
+            // ETAPA 4C – ESTRUTURA
+            if (step === 42) {
+              return (
+                <>
+                  <StepHeader
+                    title="Estrutura premium da sua porta automática"
+                    subtitle="Itens estruturais calculados automaticamente para suportar o peso da cortina e garantir funcionamento suave."
+                    pill="Etapa 4C • Estrutura"
+                  />
+                  <div className="summary-block">
+                    <h3>Itens incluídos automaticamente</h3>
+                    <ul className="small" style={{ paddingLeft: 18, margin: 0 }}>
+                      <li>
+                        Tubo estrutural dimensionado pelo peso da porta (5&quot; ou 6&quot;).
+                      </li>
+                      <li>Soleira reforçada com metalon.</li>
+                      <li>Perfis U galvanizados como guias laterais.</li>
+                      <li>Tubos de afastamento para correção de parede.</li>
+                    </ul>
+                    <div className="helper" style={{ marginTop: 8 }}>
+                      Todos esses itens já estão sendo considerados no cálculo do seu orçamento.
+                    </div>
+                  </div>
+                </>
+              );
+            }
+
+            // ETAPA 4D – PINTURA
+            if (step === 43) {
+              return (
+                <>
+                  <StepHeader
+                    title="Pintura eletrostática da cortina"
+                    subtitle="Escolha se deseja pintura eletrostática industrial com acabamento de alto padrão."
+                    pill="Etapa 4D • Pintura"
+                  />
+                  <div className="cards-row">
+                    <div
+                      className={
+                        "option-card " +
+                        (pinturaTipo === "nenhuma" ? "selected" : "")
+                      }
+                      onClick={() => setPinturaTipo("nenhuma")}
+                    >
+                      <div className="option-chip">Sem pintura</div>
+                      <div className="option-title">Sem pintura eletrostática</div>
+                      <div className="option-desc">
+                        A porta é fornecida no acabamento original do Galvalume, já resistente
+                        à corrosão e maresia.
+                      </div>
+                      <div className="option-tagline">
+                        Ideal para quem busca melhor custo inicial e aparência metálica natural.
+                      </div>
+                    </div>
+                    <div
+                      className={
+                        "option-card " +
+                        (pinturaTipo === "neutra" ? "selected" : "")
+                      }
+                      onClick={() => setPinturaTipo("neutra")}
+                    >
+                      <div className="option-chip">Preto / Branco / Cinza</div>
+                      <div className="option-title">Pintura eletrostática neutra</div>
+                      <div className="option-desc">
+                        Acabamento profissional em preto, branco ou cinza, com tinta em pó
+                        curada em alta temperatura.
+                      </div>
+                      <div className="option-tagline">
+                        Fórmula: (Altura com rolo + Largura com folga) x R$ 120,00
+                      </div>
+                    </div>
+                    <div
+                      className={
+                        "option-card " +
+                        (pinturaTipo === "colorida" ? "selected" : "")
+                      }
+                      onClick={() => setPinturaTipo("colorida")}
+                    >
+                      <div className="option-chip">Cores especiais</div>
+                      <div className="option-title">Pintura eletrostática colorida</div>
+                      <div className="option-desc">
+                        Cores personalizadas para combinar com a identidade visual da sua
+                        marca ou fachada.
+                      </div>
+                      <div className="option-tagline">
+                        Fórmula: (Altura com rolo + Largura com folga) x R$ 150,00
+                      </div>
+                    </div>
+                  </div>
+                </>
+              );
+            }
+
+            // ETAPA 4E – KIT STEEL SILENCE
+            if (step === 45) {
+              return (
+                <>
+                  <StepHeader
+                    title="Kit Steel Silence – Sistema antirruído"
+                    subtitle="Itens obrigatórios já incluídos para reduzir ruído, atrito e vibração."
+                    pill="Etapa 4E • Kit Steel Silence"
+                  />
+                  <div className="summary-block">
+                    <h3>Itens do sistema antirruído</h3>
+                    <ul className="small" style={{ paddingLeft: 18, margin: 0 }}>
+                      <li>
+                        <strong>Fita Lubrificante Anti-Atrito</strong> – Aplicada nas laterais
+                        para reduzir contato metálico com o Perfil U. <br />
+                        Fórmula: Altura com rolo x 4 x quantidade de portas x R$ 4,00.
+                      </li>
+                      <li>
+                        <strong>Borracha de Vedação</strong> – Atua como amortecedor entre o
+                        painel e a estrutura, suavizando o fechamento. <br />
+                        Fórmula: Largura com folga x R$ 4,00.
+                      </li>
+                      <li>
+                        <strong>Trava-Lâmina</strong> – Mantém as lâminas firmes dentro do trilho,
+                        evitando vibração lateral. <br />
+                        Fórmula: (Altura com rolo / 0,08 / 2) x quantidade de portas x R$ 6,00.
+                      </li>
+                    </ul>
+                    <div className="helper" style={{ marginTop: 8 }}>
+                      Tudo isso já está incluso no cálculo da sua porta automática.
+                    </div>
+                  </div>
+                </>
+              );
+            }
+
+            // ETAPA 5 – ACESSÓRIOS OPCIONAIS (AUTOMÁTICA) -> aqui usamos step 46
+            if (step === 46) {
+              return (
+                <>
+                  <StepHeader
+                    title="Acessórios para deixar sua porta ainda mais inteligente"
+                    subtitle="Selecione os recursos opcionais para aumentar a segurança, praticidade e automação."
+                    pill={
+                      "Etapa 5 • Acessórios " +
+                      (modelo === "automatica" ? "Automáticos" : "Manuais")
+                    }
+                  />
+                  {modelo === "automatica" ? (
+                    <>
+                      <div className="step-tag">
+                        Acessórios opcionais para porta automática
+                      </div>
+                      <div className="accessories-grid">
+                        <div
+                          className={
+                            "accessory-card " +
+                            (acessAuto.mobgate ? "selected" : "")
+                          }
+                          onClick={() => toggleAccessoryAuto("mobgate")}
+                        >
+                          <div className="accessory-name">
+                            Central Inteligente MobGate
+                          </div>
+                          <div className="accessory-price">
+                            {formatMoney(1200)}
+                          </div>
+                          <div className="accessory-benefit">
+                            Abre, fecha, bloqueia e monitora a porta pelo celular, com
+                            histórico de acessos e integração Wi-Fi.
+                          </div>
+                        </div>
+                        <div
+                          className={
+                            "accessory-card " +
+                            (acessAuto.sensor ? "selected" : "")
+                          }
+                          onClick={() => toggleAccessoryAuto("sensor")}
+                        >
+                          <div className="accessory-name">
+                            Sensor Anti-esmagamento
+                          </div>
+                          <div className="accessory-price">
+                            {formatMoney(1200)}
+                          </div>
+                          <div className="accessory-benefit">
+                            Interrompe o fechamento ao detectar pessoas, veículos ou objetos na
+                            área da porta.
+                          </div>
+                        </div>
+                        <div
+                          className={
+                            "accessory-card " +
+                            (acessAuto.portinhola ? "selected" : "")
+                          }
+                          onClick={() => toggleAccessoryAuto("portinhola")}
+                        >
+                          <div className="accessory-name">
+                            Portinhola 1,50 x 0,70
+                          </div>
+                          <div className="accessory-price">
+                            {formatMoney(1600)}
+                          </div>
+                          <div className="accessory-benefit">
+                            Acesso independente embutido na própria cortina, sem precisar
+                            abrir toda a porta.
+                          </div>
+                        </div>
+                        <div
+                          className={
+                            "accessory-card " +
+                            (acessAuto.alcapao ? "selected" : "")
+                          }
+                          onClick={() => toggleAccessoryAuto("alcapao")}
+                        >
+                          <div className="accessory-name">
+                            Alçapão Emergencial 50 x 50
+                          </div>
+                          <div className="accessory-price">
+                            {formatMoney(1000)}
+                          </div>
+                          <div className="accessory-benefit">
+                            Saída ou acesso rápido na parte inferior da porta em caso de
+                            falha elétrica ou travamento do sistema principal.
+                          </div>
+                        </div>
+                        <div
+                          className={
+                            "accessory-card " +
+                            (acessAuto.caixaMotor ? "selected" : "")
+                          }
+                          onClick={() => toggleAccessoryAuto("caixaMotor")}
+                        >
+                          <div className="accessory-name">
+                            Caixa Blindada de Proteção do Motor
+                          </div>
+                          <div className="accessory-price">
+                            {formatMoney(900)}
+                          </div>
+                          <div className="accessory-benefit">
+                            Protege o motor contra chuva, poeira, impactos e vandalismo direto.
+                          </div>
+                        </div>
+                        <div
+                          className={
+                            "accessory-card " +
+                            (acessAuto.caixaMotorEixo ? "selected" : "")
+                          }
+                          onClick={() => toggleAccessoryAuto("caixaMotorEixo")}
+                        >
+                          <div className="accessory-name">
+                            Caixa Blindada Motor + Eixo
+                          </div>
+                          <div className="accessory-price">
+                            {formatMoney(1800)}
+                          </div>
+                          <div className="accessory-benefit">
+                            Blindagem total de motor e eixo para fachadas mais expostas e
+                            áreas de maior risco.
+                          </div>
+                        </div>
+                        <div
+                          className={
+                            "accessory-card " +
+                            (acessAuto.portaoSocial ? "selected" : "")
+                          }
+                          onClick={() => toggleAccessoryAuto("portaoSocial")}
+                        >
+                          <div className="accessory-name">
+                            Portão Social Completo
+                          </div>
+                          <div className="accessory-price">
+                            {formatMoney(3000)}
+                          </div>
+                          <div className="accessory-benefit">
+                            Portão social integrado ao projeto, com estrutura reforçada,
+                            pintura e fechadura.
+                          </div>
+                        </div>
+                        <div
+                          className={
+                            "accessory-card " +
+                            (acessAuto.controleExtra ? "selected" : "")
+                          }
+                          onClick={() => toggleAccessoryAuto("controleExtra")}
+                        >
+                          <div className="accessory-name">
+                            Controle Remoto Extra
+                          </div>
+                          <div className="accessory-price">
+                            {formatMoney(150)} / un.
+                          </div>
+                          <div className="accessory-benefit">
+                            Permite que mais pessoas tenham acesso autorizado à automação.
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        className="card"
+                        style={{
+                          marginTop: 18,
+                          padding: 14,
+                          borderRadius: 16,
+                          border: "1px solid #262626",
+                          background:
+                            "radial-gradient(circle at top, #050505 0, #020617 60%)",
+                        }}
+                      >
+                        <div className="step-tag">
+                          Instalação oficial Rainha do Aço
+                        </div>
+                        <div className="fields-grid">
+                          <div className="field">
+                            <label>Deseja incluir instalação da porta automática?</label>
+                            <div className="check-row">
+                              <input
+                                type="checkbox"
+                                checked={instalacaoAuto}
+                                onChange={(e) =>
+                                  setInstalacaoAuto(e.target.checked)
+                                }
+                              />
+                              <span>
+                                Sim, quero que a instalação seja feita pela equipe técnica da
+                                fábrica.
+                              </span>
+                            </div>
+                            <div className="helper">
+                              Portas até 6 m: {formatMoney(1500)} por unidade.{" "}
+                              Portas acima de 6 m: {formatMoney(2500)} por unidade.
+                            </div>
+                          </div>
+                          <div className="field">
+                            <label>
+                              Cidade da instalação
+                              {instalacaoAuto && (
+                                <span className="required-mark">*</span>
+                              )}
+                            </label>
+                            <input
+                              className="input"
+                              placeholder="Ex.: Vila Velha"
+                              value={cidadeInstalacaoAuto}
+                              onChange={(e) =>
+                                setCidadeInstalacaoAuto(e.target.value)
+                              }
+                            />
+                            <div className="helper">
+                              Utilizamos tabela por região (Metropolitana, Sul, Norte, etc.)
+                              para calcular deslocamento.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    // Se por algum motivo cair aqui com modelo manual, tratamos abaixo
+                    <></>
+                  )}
+                </>
+              );
+            }
+
+            // ETAPA 7 – DIFERENCIAIS EXCLUSIVOS (AUTOMÁTICA) -> step 48
+            if (step === 48) {
+              return (
+                <>
+                  <StepHeader
+                    title="Diferenciais exclusivos da linha automática Rainha do Aço"
+                    subtitle="Mais do que uma porta: um sistema completo de segurança, tecnologia e durabilidade."
+                    pill="Etapa 7 • Diferenciais Automáticos"
+                  />
+                  <div className="chips-row">
+                    <div className="chip-gold">
+                      Aço GL Galvalume – à prova de ferrugem
+                    </div>
+                    <div className="chip-gold">
+                      Motor Titanium Force – engrenagens em cobre
+                    </div>
+                    <div className="chip-gold">
+                      Chapa 18 (1,20mm) – muito mais espessa
+                    </div>
+                    <div className="chip-gold">
+                      Sistemas anti-vandalismo e anti-esmagamento
+                    </div>
+                    <div className="chip-gold">
+                      Garantia de 8 anos + suporte 24h
+                    </div>
+                  </div>
+                  <div className="helper" style={{ marginTop: 14 }}>
+                    Todos esses diferenciais já estão embutidos na proposta que você verá a
+                    seguir.
+                  </div>
+                </>
+              );
+            }
+          }
+
+          // ---- FLUXO MANUAL
+          if (modelo === "manual") {
+            // ETAPA 4 – ITENS OBRIGATÓRIOS MANUAL (step 44)
+            if (step === 44) {
+              return (
+                <>
+                  <StepHeader
+                    title="Estrutura completa da porta manual"
+                    subtitle="Itens técnicos calculados automaticamente para garantir segurança e leveza na operação."
+                    pill="Etapa 4 • Itens Obrigatórios (Manual)"
+                  />
+                  <div className="summary-block">
+                    <h3>Itens estruturais sempre incluídos</h3>
+                    <ul className="small" style={{ paddingLeft: 18, margin: 0 }}>
+                      <li>
+                        <strong>Chapa 20 raiada Galvalume 0,95mm</strong> – fórm.: Altura x
+                        Largura x R$ 120,00.
+                      </li>
+                      <li>
+                        <strong>Tubo redondo 31,75x2 mm</strong> – fórm.: Largura com folga x
+                        R$ 22,00.
+                      </li>
+                      <li>
+                        <strong>Perfil dobrado galvanizado (emposta)</strong> – fórm.: Largura
+                        com folga x R$ 33,00.
+                      </li>
+                      <li>
+                        <strong>Mola de alto torque (tecnologia francesa)</strong> – quantidade
+                        dimensionada pela medida da porta.
+                      </li>
+                      <li>
+                        <strong>Perfil U galvanizado 32x25</strong> – fórm.: Altura com rolo x
+                        2 x R$ 22,00.
+                      </li>
+                      <li>
+                        <strong>Barra chata 1/4 x 1/8</strong> – {formatMoney(15)} por porta.
+                      </li>
+                      <li>
+                        <strong>Fita de aço lateral</strong> – fórm.: Altura com rolo x 2 x
+                        R$ 15,00.
+                      </li>
+                      <li>
+                        <strong>Rebites zincados</strong> – {formatMoney(5)} por porta.
+                      </li>
+                      <li>
+                        <strong>Par de travas laterais</strong> – {formatMoney(130)} por porta.
+                      </li>
+                    </ul>
+                  </div>
+                </>
+              );
+            }
+
+            // ETAPA 5 – ACESSÓRIOS OPCIONAIS (MANUAL) -> step 47
+            if (step === 47) {
+              return (
+                <>
+                  <StepHeader
+                    title="Acessórios para facilitar o uso e aumentar a segurança"
+                    subtitle="Selecione os itens opcionais que deixam sua porta manual mais prática no dia a dia."
+                    pill="Etapa 5 • Acessórios Manuais"
+                  />
+                  <div className="accessories-grid">
+                    <div
+                      className={
+                        "accessory-card " +
+                        (acessManual.puxador ? "selected" : "")
+                      }
+                      onClick={() => toggleAccessoryManual("puxador")}
+                    >
+                      <div className="accessory-name">
+                        Puxador para porta de rolo manual
+                      </div>
+                      <div className="accessory-price">
+                        {formatMoney(200)}
+                      </div>
+                      <div className="accessory-benefit">
+                        Facilita a pegada na parte inferior, reduzindo o esforço para levantar
+                        e abaixar portas mais pesadas.
+                      </div>
+                    </div>
+                    <div
+                      className={
+                        "accessory-card " +
+                        (acessManual.protecao ? "selected" : "")
+                      }
+                      onClick={() => toggleAccessoryManual("protecao")}
+                    >
+                      <div className="accessory-name">Proteção anti-furto</div>
+                      <div className="accessory-price">
+                        {formatMoney(1000)} (até 3 m) / {formatMoney(1200)} (acima
+                        de 3 m)
+                      </div>
+                      <div className="accessory-benefit">
+                        Reforço estrutural que dificulta levantamento forçado, corte ou
+                        arrombamento da porta.
+                      </div>
+                    </div>
+                    <div
+                      className={
+                        "accessory-card " +
+                        (acessManual.cadeado ? "selected" : "")
+                      }
+                      onClick={() => toggleAccessoryManual("cadeado")}
+                    >
+                      <div className="accessory-name">Cadeado tetra central</div>
+                      <div className="accessory-price">
+                        {formatMoney(180)}
+                      </div>
+                      <div className="accessory-benefit">
+                        Sistema de chave tetra de alta segurança, mais difícil de copiar ou
+                        violar.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    className="card"
+                    style={{
+                      marginTop: 18,
+                      padding: 14,
+                      borderRadius: 16,
+                      border: "1px solid #262626",
+                      background:
+                        "radial-gradient(circle at top, #050505 0, #020617 60%)",
+                    }}
+                  >
+                    <div className="step-tag">
+                      Instalação oficial da porta manual
+                    </div>
+                    <div className="fields-grid">
+                      <div className="field">
+                        <label>Deseja incluir instalação da porta manual?</label>
+                        <div className="check-row">
+                          <input
+                            type="checkbox"
+                            checked={instalacaoManual}
+                            onChange={(e) =>
+                              setInstalacaoManual(e.target.checked)
+                            }
+                          />
+                          <span>
+                            Sim, quero que a instalação seja feita pela equipe técnica da
+                            fábrica.
+                          </span>
+                        </div>
+                        <div className="helper">
+                          Instalação + montagem manual: {formatMoney(1000)} por porta.
+                        </div>
+                      </div>
+                      <div className="field">
+                        <label>
+                          Cidade da instalação
+                          {instalacaoManual && (
+                            <span className="required-mark">*</span>
+                          )}
+                        </label>
+                        <input
+                          className="input"
+                          placeholder="Ex.: Vitória"
+                          value={cidadeInstalacaoManual}
+                          onChange={(e) =>
+                            setCidadeInstalacaoManual(e.target.value)
+                          }
+                        />
+                        <div className="helper">
+                          Utilizamos a mesma tabela de deslocamento por região.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              );
+            }
+
+            // ETAPA 7 – DIFERENCIAIS MANUAL (step 49)
+            if (step === 49) {
+              return (
+                <>
+                  <StepHeader
+                    title="Diferenciais da linha manual Rainha do Aço"
+                    subtitle="Porta manual robusta, leve na operação e com a mesma essência de qualidade da linha automática."
+                    pill="Etapa 7 • Diferenciais Manuais"
+                  />
+                  <div className="chips-row">
+                    <div className="chip-gold">Tecnologia alemã na fabricação</div>
+                    <div className="chip-gold">
+                      Molas com tecnologia francesa
+                    </div>
+                    <div className="chip-gold">
+                      Chapa 20 (0,95mm) – mais espessa que chapa 22 comum
+                    </div>
+                    <div className="chip-gold">Aço GL Galvalume – anti-ferrugem</div>
+                    <div className="chip-gold">
+                      2 fechaduras laterais com travamento reforçado
+                    </div>
+                    <div className="chip-gold">
+                      Garantia de 2 anos + suporte 24h
+                    </div>
+                  </div>
+                </>
+              );
+            }
+          }
+
+          // ---- ETAPA 8 – RESUMO FINAL
+          if (step === 8) {
+            const {
+              materiais,
+              instalacao,
+              deslocamento,
+              opcionais,
+              total_avista,
+              total_parcelado,
+            } = resumoValores;
+
+            const cidade =
+              modelo === "automatica"
+                ? cidadeInstalacaoAuto
+                : cidadeInstalacaoManual;
+            const infoCidade = CIDADES_DESLOCAMENTO[(cidade || "").trim()];
+
+            return (
+              <>
+                <StepHeader
+                  title="Resumo final do seu orçamento"
+                  subtitle="Revise os dados principais e, quando estiver pronto, envie tudo para o seu WhatsApp."
+                  pill="Etapa 8 • Resumo Final"
+                />
+                <div className="summary-block">
+                  <h3>
+                    {nome || "Cliente"}, este é o resumo da sua porta na Rainha do Aço 👑
+                  </h3>
+                  <div className="summary-line">
+                    <span>Modelo escolhido</span>
+                    <span>
+                      {modelo === "automatica"
+                        ? "Porta de Aço Automática"
+                        : "Porta de Aço Manual"}
+                    </span>
+                  </div>
+                  <div className="summary-line">
+                    <span>Quantidade de portas</span>
+                    <span>{qtd}</span>
+                  </div>
+                  <div className="summary-line">
+                    <span>Medidas por porta</span>
+                    <span>
+                      {larguraNumber.toFixed(2)}m x {alturaNumber.toFixed(2)}m
+                    </span>
+                  </div>
+                  <div className="summary-line">
+                    <span>Medidas técnicas considerandas</span>
+                    <span>
+                      {larguraFolga.toFixed(2)}m (larg. c/ folga) •{" "}
+                      {alturaRolo.toFixed(2)}m (alt. c/ rolo)
+                    </span>
+                  </div>
+                  {modelo === "automatica" && (
+                    <>
+                      <div className="summary-line">
+                        <span>Chapa</span>
+                        <span>
+                          {chapaTipo === "fechada"
+                            ? "Meia-Cana Galvalume 1,20mm – Fechada"
+                            : chapaTipo === "perfurada"
+                            ? "Meia-Cana Galvalume 1,20mm – Perfurada"
+                            : "-"}
+                        </span>
+                      </div>
+                      <div className="summary-line">
+                        <span>Peso estimado (por porta)</span>
+                        <span>
+                          {pesoUnitario > 0
+                            ? pesoUnitario.toFixed(1) + " kg (aprox.)"
+                            : "-"}
+                        </span>
+                      </div>
+                      <div className="summary-line">
+                        <span>Motor</span>
+                        <span>
+                          {motorSelecionado ? motorSelecionado.nome : "-"}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                  {cidade && (
+                    <div className="summary-line">
+                      <span>Cidade / região</span>
+                      <span>
+                        {cidade}{" "}
+                        {infoCidade && (
+                          <span className="tag-regiao">
+                            {" "}
+                            • Região: <strong>{infoCidade.regiao}</strong>
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  )}
+                  {retiradaAntigas && (
+                    <div className="summary-line">
+                      <span>Retirada de portas antigas</span>
+                      <span>Incluída</span>
+                    </div>
+                  )}
+
+                  <div className="totals">
+                    <div className="summary-line">
+                      <span>Materiais</span>
+                      <span>{formatMoney(materiais)}</span>
+                    </div>
+                    <div className="summary-line">
+                      <span>Instalação</span>
+                      <span>{formatMoney(instalacao)}</span>
+                    </div>
+                    <div className="summary-line">
+                      <span>Deslocamento</span>
+                      <span>{formatMoney(deslocamento)}</span>
+                    </div>
+                    <div className="summary-line">
+                      <span>Opcionais / Acessórios</span>
+                      <span>{formatMoney(opcionais)}</span>
+                    </div>
+                    <div className="summary-line totals-main">
+                      <span>Total geral à vista</span>
+                      <span>{formatMoney(total_avista)}</span>
+                    </div>
+                    <div className="summary-line">
+                      <span>Total parcelado (até 10x)</span>
+                      <span>{formatMoney(total_parcelado)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="summary-block" style={{ marginTop: 16 }}>
+                  <h3>Como o envio pelo WhatsApp vai funcionar?</h3>
+                  <div className="small">
+                    Ao clicar em{" "}
+                    <strong>"Finalizar orçamento e receber no meu WhatsApp"</strong>, abriremos
+                    uma conversa com o número oficial da Rainha do Aço{" "}
+                    <span className="whats-number">(27) 99781-8436</span> já com todo o resumo
+                    da proposta preenchido. <br />
+                    Basta você confirmar o envio dentro do próprio WhatsApp.
+                  </div>
+                </div>
+              </>
+            );
+          }
+
+          // ---- ETAPA 9 – CONFIRMAÇÃO
+          if (step === 9) {
+            return (
+              <>
+                <StepHeader
+                  title="Orçamento enviado com sucesso"
+                  subtitle="Agora é só acompanhar pelo seu WhatsApp ou falar direto com um especialista."
+                  pill="Etapa 9 • Confirmação"
+                />
+                <div className="success-highlight">
+                  <div style={{ marginBottom: 6 }}>
+                    🎉 <strong>Pronto!</strong> Seu orçamento foi montado e a mensagem está
+                    pronta para ser enviada no WhatsApp oficial da Rainha do Aço.
+                  </div>
+                  <div className="small">
+                    Se a conversa não abrir automaticamente, verifique as janelas bloqueadas no
+                    navegador ou clique novamente em “Falar com um especialista”.
+                  </div>
+                </div>
+              </>
+            );
+          }
+
+          return null;
+        }
+
+        const { total_avista, total_parcelado } = resumoValores;
+
+        return (
+          <div className="app-container">
+            <div className="card">
+              {renderStep()}
+              <div className="step-footer">
+                <div className="step-footer-left">
+                  {step > 0 && step !== 9 && (
+                    <button className="ghost-button" onClick={prevStep}>
+                      Voltar
+                    </button>
+                  )}
+                  {step === 9 && (
+                    <button className="ghost-button" onClick={resetAll}>
+                      Fazer um novo orçamento
+                    </button>
+                  )}
+                </div>
+                <div className="step-footer-right">
+                  {step === 8 && (
+                    <>
+                      <button
+                        className="secondary-button"
+                        type="button"
+                        onClick={handleEnviarWhats}
+                      >
+                        Finalizar orçamento e receber no meu WhatsApp
+                      </button>
+                      <button
+                        className="primary-button"
+                        type="button"
+                        onClick={() => setStep(9)}
+                      >
+                        Continuar &gt;
+                      </button>
+                    </>
+                  )}
+                  {step !== 8 && step !== 9 && (
+                    <button
+                      className="primary-button"
+                      type="button"
+                      onClick={nextStep}
+                      disabled={!canGoNext()}
+                    >
+                      Avançar
+                    </button>
+                  )}
+                  {step === 9 && (
+                    <>
+                      <button
+                        className="secondary-button"
+                        type="button"
+                        onClick={handleEnviarWhats}
+                      >
+                        Falar com um especialista
+                      </button>
+                      <button
+                        className="ghost-button"
+                        type="button"
+                        onClick={() =>
+                          window.open(
+                            "https://wa.me/5527997818436",
+                            "_blank"
+                          )
+                        }
+                      >
+                        Abrir WhatsApp oficial
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {step >= 3 && step <= 8 && (
+              <div className="small" style={{ marginTop: 10, textAlign: "right" }}>
+                Prévia rápida de valores • À vista:{" "}
+                <strong>{formatMoney(total_avista)}</strong> • Parcelado até 10x:{" "}
+                <strong>{formatMoney(total_parcelado)}</strong>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
